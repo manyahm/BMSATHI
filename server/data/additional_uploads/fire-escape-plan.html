@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floor plans – BMS College of Engineering</title>
+<style>
+:root{--bg:#fff;--panel:#fff;--ink:#17261f;--mute:#5a6a62;--room:#fffdf3;--corr:#ffe9a0;--line:#8d9a92;--stair:#f2c230;--lawn:#f1f1ef;--rule:#d8dfd9;--green:#0f8a4b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:16px 20px 0}
+h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tabs button{padding:7px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.mapwrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;padding:8px}
+svg{width:100%;height:auto;min-width:640px;display:block;max-height:88vh}
+.room{fill:var(--room);stroke:var(--line);stroke-width:1}
+.corr{fill:var(--corr);opacity:.85}
+.stair{fill:var(--stair);stroke:#9c7a05}
+.lawn{fill:var(--lawn)}
+text{fill:var(--ink);font-size:8.5px;text-anchor:middle;pointer-events:none}
+.sm{font-size:7px;fill:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 24px}
+</style>
+</head>
+<body>
+<header>
+<h1 id="ttl">Floor plan</h1>
+<p>BMS College of Engineering, Bull Temple Rd, Basavanagudi, Bangalore 560019</p>
+</header>
+<main>
+<div class="tabs" id="tabs" role="group" aria-label="Choose floor"></div>
+<div class="mapwrap"><svg id="map" role="img" aria-label="Floor plan with room labels"></svg></div>
+<p class="note">Schematic redrawn from the wall plans. Positions are approximate. The third floor is not included.</p>
+</main>
+<script>
+(function(){
+var G=[[26,26,140,80],[26,112,140,80],[26,220,140,80],[192,90,100,100],[300,90,100,100],[406,90,92,100],[524,86,60,50],[524,142,60,50],[590,30,95,160],[690,30,115,160],[842,30,132,80],[842,116,132,76],[842,220,132,86],[192,222,115,80],[192,306,115,100],[312,222,185,80],[312,306,185,100],[524,222,110,70],[524,296,110,110],[640,222,170,70],[640,296,170,110],[192,436,170,80],[192,520,170,80],[26,520,140,76],[26,436,140,76],[524,436,90,70],[524,510,90,80],[622,436,190,160],[842,436,132,80],[842,520,132,70],[440,436,56,70]];
+var S=[[225,24,70,38],[543,24,50,56],[755,24,60,48],[20,352,100,48],[372,436,64,100],[872,352,100,48]];
+var CO=[[20,198,960,16],[20,412,960,16],[171,20,16,590],[502,20,16,590],[820,20,16,590]];
+var GR=[[4,20,60,70,"Clean room"],[64,20,70,50,"Lab"],[134,20,70,50,"Lab"],[204,20,70,50,"Meeting room"],[284,20,60,60,"Incubation Centre"],[360,20,100,60,"Section"],[470,20,70,60,"Incubation Centre"],[540,20,70,70,"Incubation Centre"],[40,90,110,70,"Incubation Centre"],[160,90,110,70,"Incubation Centre"],[330,100,140,90,"Meeting room"],[480,100,60,60,"Incubation Centre"],[67,176,70,50,"G.toilet / L.toilet"],[67,232,111,92,"Account section"],[215,176,133,56,"Open pantry"],[67,330,93,60,"Electrical room"],[93,394,82,26,"Lifts"],[215,250,52,50,"Battery"],[215,330,52,50,"UPS room"],[270,317,133,105,"Lounge"],[421,322,119,112,"Waiting / Reception"],[100,425,300,40,"Lobby"],[425,453,77,33,"Lift lobby"],[448,503,62,27,"Lifts"],[67,498,111,251,"Auditorium 2 (Seminar Hall 178)"],[215,498,196,255,"Auditorium 1 (Seminar Hall 284)"],[470,585,133,72,"20-cap board room"],[477,670,151,86,"40-cap board room"],[126,797,170,112,"Dining"],[11,862,100,53,"Toilets"],[418,810,70,68,"Vice Principal"],[496,830,89,40,"VIP ante room"],[600,810,90,70,"Director cabin"]];
+function L(s){return s.split("|")}
+var FL=[
+{k:"Ground",n:"Ground floor",g:1},
+{k:"First",n:"First floor",l:L("|||G.toilet / L.toilet|Group study|Terrace|Lift|Electrical room|Book bank||||||Study area|Lockers|Studio|Book stall||||Coordinator / Librarian|Study area (88)|||Cut out below||||Breakout space|Lifts")},
+{k:"Second",n:"Second floor",l:L("Class room 208|Class room 207|Class room 206|G.toilet / L.toilet|Class room 209|Class room 210|Lift|Elec. room|Class room 207|Class room 211 / 212|Class room 213|Class room 214|Class room 215|G.toilet|L.toilet / Staff|Staff / Sec / Dean|Cut out|Staff|Cut out|Staff / G.toilet|HOD / Sec / L.toilet|Class room 201 / 202|Class room 203|Class room 204|Class room 205|Staff|Staff|Class room 218 / 219 / 220|Class room 216|Class room 217|Lifts")},
+{k:"Third",n:"Third floor",r:[[4,23,112,133,"Class room"],[126,23,113,133,"Class room"],[246,23,106,133,"Class room"],[391,23,102,133,"Class room"],[500,23,100,133,"Class room"],[352,85,39,90,"Stairs"],[14,175,58,44,"Stairs"],[72,175,116,44,"G.toilet / L.toilet"],[7,226,181,95,"Seminar hall"],[7,327,116,63,"Store room"],[126,333,62,63,"Elec. room"],[7,395,70,40,"Stairs"],[130,403,58,32,"Lifts"],[225,194,45,100,"Toilets"],[275,194,55,70,"Resource"],[335,194,55,70,"Dept. library"],[395,194,45,100,"Toilets"],[268,270,110,170,"Cutout"],[225,300,40,140,"Staff"],[385,300,55,140,"Staff"],[440,200,165,110,"Class room"],[440,316,165,105,"Class room"],[225,520,45,100,"Staff"],[275,523,100,115,"Cutout"],[380,520,60,100,"Staff"],[225,640,48,100,"Toilets"],[385,640,55,100,"Toilets"],[72,510,116,203,"Class room"],[72,719,109,26,"L.toilet"],[0,682,58,102,"Stairs"],[442,563,73,30,"Stairs"],[442,598,160,155,"Department rooms"],[0,806,116,102,"Class room"],[130,806,116,102,"Class room"],[254,806,108,102,"Class room"],[363,804,43,100,"Stairs"],[406,806,102,102,"Class room"],[522,806,87,102,"Class room"]]},
+{k:"Fourth",n:"Fourth floor",l:L("Class room 405|Class room 404|Class room 403|Staff G.toilet / L.toilet|PG Lab 11 (20)|PG Lab 10 (20)|Lift|Electrical room||Seminar (150)|Class room 406|Class room 407|Class room 408|G.toilet|Tutorial (36)|Staff|Cutout|Staff|Cutout|Staff / G.toilet|Research Scholars (14)|Staff|Staff|Class room 401|Class room 402|HOD / Sec|Lab 08 (30)|Labs 04–06 (34)|Lab 02 / 03 (40)|Lab 01 (40)|Lifts")},
+{k:"Fifth",n:"Fifth floor",l:L("Class room 501|Class room 502|Class room 503|Staff G.toilet / L.toilet|PG Lab 11|PG Lab 10 (20)|Lift|Electrical room||Seminar (150)|Class room 506|Class room 507|Class room 508|G.toilet|Tutorial (36)|Staff|Cutout|Staff|Cutout|Staff / G.toilet|Research Scholars (14)|Lab 502|Lab 501|Class room 505|Class room 504|HOD / Sec|Staff|Project Lab 503|Class room||Lifts")},
+{k:"Sixth",n:"Sixth floor",l:L("Class room 607|Class room 606|Class room 605|Staff G.toilet / L.toilet|Library|Meeting room|Lift|Electrical room|Lab 11 (20)|Seminar (100)|Class room 601|Class room 602|Class room 603|G.toilet|Tutorial (36)|Staff|Cutout / AC shaft|Staff|Cutout|Staff / G.toilet|AI Lab (24)|Communication Lab 2|Communication Lab 1|Electronic Circuits Lab|Class room 604|HOD|Staff|AI Lab (52)|AI Lab (55)|Digital Electronics Circuits Lab|Lifts")},
+{k:"Seventh",n:"Seventh floor",l:L("Class room (66)|Class room (66)|Class room (66)|Staff G.toilet / L.toilet|Computer Lab (60)|Meeting room|Lift|Electrical room|Lab 11 (20)|Seminar (100)|Class room 03|Class room 02|Class room 01|G.toilet|Tutorial (36)|Staff|Cutout|Staff|Cutout|Staff / G.toilet|AI Lab (24)|Staff|Staff|Library|Class room (66)|Staff|Staff|AI Lab (52)|AI Lab (55)||Lifts")}
+];
+var svg=document.getElementById("map"),tabs=document.getElementById("tabs");
+function rect(r,c){return '<rect class="'+c+'" x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" rx="2"/>'}
+function lab(r){var t=r[4];if(!t)return"";var cx=r[0]+r[2]/2,cy=r[1]+r[3]/2,i=t.lastIndexOf(" ",16),p=t.length>16&&i>0?[t.slice(0,i),t.slice(i+1)]:[t],h="";
+ p.forEach(function(s,k){h+='<text x="'+cx+'" y="'+(cy+3+(k-(p.length-1)/2)*10)+'">'+s+'</text>'});return h}
+function draw(i){var f=FL[i],h="",R;
+ document.getElementById("ttl").textContent=f.n+" plan";
+ if(f.g||f.r){svg.setAttribute("viewBox","0 0 700 940");R=f.r||GR;
+  h+='<rect class="lawn" width="700" height="940"/><rect class="room" x="0" y="10" width="640" height="915" style="fill:var(--corr)"/>'}
+ else{svg.setAttribute("viewBox","0 0 1000 640");R=G.map(function(g,k){return g.concat(f.l[k])});
+  h+='<rect class="lawn" width="1000" height="640"/><path class="room" style="fill:var(--room)" d="M20 20H297V80H543V20H980V600Q820 625 700 600T400 605Q250 640 20 600Z"/>';
+  CO.forEach(function(c){h+=rect(c,"corr")})}
+ R.forEach(function(r){h+=rect(r,"room")});R.forEach(function(r){h+=lab(r)});
+ if(!f.g&&!f.r)S.forEach(function(s){h+=rect(s,"stair")+'<text class="sm" x="'+(s[0]+s[2]/2)+'" y="'+(s[1]+s[3]/2+3)+'">Stairs</text>'});
+ svg.innerHTML=h;
+ [].forEach.call(tabs.children,function(b,k){b.setAttribute("aria-pressed",k===i)})}
+FL.forEach(function(f,i){var b=document.createElement("button");b.textContent=f.k;b.onclick=function(){draw(i)};tabs.appendChild(b)});
+draw(7);
+})();
+</script>
+</body>
+</html>
