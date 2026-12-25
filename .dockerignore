@@ -1,0 +1,21 @@
+# Keep Docker build context lean and free of secrets
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/target
+**/dist
+client
+documentation
+server/node_modules
+server/src
+server/data/.local_store.json
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+Thumbs.db

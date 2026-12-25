@@ -20,6 +20,7 @@ const makeMsg = (role, text, extra = {}) => ({
   links: extra.links || [],
   mapHighlights: extra.mapHighlights || [],
   sources: extra.sources || [],
+  source: extra.source || '',
   demoMode: Boolean(extra.demoMode),
 })
 
@@ -112,6 +113,8 @@ export default function Chatbot() {
           links: m.links,
           mapHighlights: m.mapHighlights,
           sources: m.sources,
+          source: m.providerMode || '',
+          demoMode: m.providerMode === 'mysql-demo-mode' || m.providerMode === 'mysql-demo-fallback',
         }),
       )
       setMessages(loaded.length ? loaded : [WELCOME])
@@ -146,6 +149,7 @@ export default function Chatbot() {
           links: reply.links,
           mapHighlights: reply.mapHighlights,
           sources: reply.sources,
+          source: reply.source,
           demoMode: reply.demoMode,
         }),
       ])
@@ -228,9 +232,11 @@ export default function Chatbot() {
                     <div className="bubble__text">{m.text}</div>
                   )}
 
-                  {(m.sources?.length > 0 || m.demoMode) && (
+                  {(m.sources?.length > 0 || m.demoMode || m.source === 'mysql+gemini') && (
                     <div className="bubble__sources">
-                      {m.demoMode && <span className="source-pill">Demo Mode</span>}
+                      {m.source === 'mysql+gemini' && <span className="source-pill">Gemini AI</span>}
+                      {m.source === 'mysql-demo-fallback' && <span className="source-pill">MySQL Fallback</span>}
+                      {m.demoMode && m.source !== 'mysql-demo-fallback' && <span className="source-pill">Demo Mode</span>}
                       {m.sources.map((src) => (
                         <span key={src} className="source-pill">{src}</span>
                       ))}

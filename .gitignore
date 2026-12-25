@@ -1,24 +1,47 @@
 # Dependencies
 node_modules/
+**/node_modules/
 server/node_modules/
 client/node_modules/
 
 # Environment variables & secrets
 .env
 .env.*
+**/.env
+**/.env.*
 server/.env
 server/.env.*
 client/.env
 client/.env.*
+bmsathi-backend/.env
+bmsathi-backend/.env.*
+*.local
 !.env.example
 !server/.env.example
 !client/.env.example
+!bmsathi-backend/.env.example
 
-# Build outputs
+# Private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Build outputs & compiled files
 dist/
 dist-ssr/
+**/dist/
+**/dist-ssr/
 client/dist/
 client/dist-ssr/
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
 
 # Local runtime fallback store (may hold runtime user/chat data)
 server/data/.local_store.json
@@ -26,29 +49,27 @@ server/data/.local_store.json
 # Local documentation kept off GitHub
 PROJECT_CHANGES_AND_ARCHITECTURE.md
 
+# IDE & editor temporary files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.settings/
+*.iml
+*.project
+*.classpath
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
 # Logs & OS files
+logs/
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 .DS_Store
 Thumbs.db
-# BMSathi private files
-.env
-.env.*
-!.env.example
-
-# Dependencies
-**/node_modules/
-
-# Build output
-**/target/
-**/dist/
-
-# Logs and compiled files
-*.log
-*.class
-
-# Private keys
-*.pem
-*.key
-*.p12
-*.pfx

@@ -23,7 +23,7 @@ Deploy as a Docker web service or Java runtime service (e.g., Railway, Render Do
 | `BMSATHI_DATA_DIR` | Path containing Excel/JSON source files for import |
 | `BMSATHI_AUTO_IMPORT` | `true` to seed empty tables on boot |
 | `GEMINI_API_KEY` | Google Gemini API key (never expose to React!) |
-| `GEMINI_MODEL` | Default `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Default `gemini-3.5-flash-lite` |
 
 ## 3. React Frontend (`client/`)
 Deploy to Vercel, Netlify, or Cloudflare Pages:

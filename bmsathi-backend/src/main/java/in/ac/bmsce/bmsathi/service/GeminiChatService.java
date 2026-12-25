@@ -76,6 +76,11 @@ public class GeminiChatService {
         this.scholarshipRepo = scholarshipRepo;
         this.clubRepo = clubRepo;
         this.noticeRepo = noticeRepo;
+        if (props.isGeminiConfigured()) {
+            log.info("Sathi AI initialized with Gemini ENABLED (model={}).", props.getGeminiModel());
+        } else {
+            log.info("Sathi AI initialized in MySQL Demo Mode (GEMINI_API_KEY not configured).");
+        }
     }
 
     public boolean isGeminiConfigured() {
@@ -135,7 +140,7 @@ public class GeminiChatService {
 
         if (!props.isGeminiConfigured()) {
             String demoAnswer = buildDemoAnswer(question, matchedFaculty, matchedCourses, matchedCalendar,
-                    matchedScholarships, matchedClubs, matchedNotices, mapHighlights);
+                    matchedScholarships, matchedClubs, matchedNotices, mapHighlights, false);
             return new ChatReply(demoAnswer, "mysql-demo-mode", sources, trimmedLinks, mapHighlights, true);
         }
 
@@ -155,10 +160,10 @@ public class GeminiChatService {
             String geminiText = callGeminiApi(question, history, context);
             return new ChatReply(geminiText, "mysql+gemini", sources, trimmedLinks, mapHighlights, false);
         } catch (Exception e) {
-            log.warn("Gemini API call failed ({}). Falling back to MySQL-grounded demo response.", e.getMessage());
+            log.warn("Gemini API call failed ({}). Falling back to MySQL-grounded response.", e.getMessage());
             String demoAnswer = buildDemoAnswer(question, matchedFaculty, matchedCourses, matchedCalendar,
-                    matchedScholarships, matchedClubs, matchedNotices, mapHighlights)
-                    + "\n\n(Note: Live Gemini response was unavailable, so this summary came directly from verified MySQL records.)";
+                    matchedScholarships, matchedClubs, matchedNotices, mapHighlights, true)
+                    + "\n\n(Note: Live Gemini response was temporarily unavailable, so this summary came directly from verified MySQL records.)";
             return new ChatReply(demoAnswer, "mysql-demo-fallback", sources, trimmedLinks, mapHighlights, true);
         }
     }
@@ -198,7 +203,7 @@ public class GeminiChatService {
 
         Map<String, Object> payload = Map.of(
                 "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
-                "generationConfig", Map.of("temperature", 0.2, "maxOutputTokens", 500)
+                "generationConfig", Map.of("temperature", 0.2, "maxOutputTokens", 1200)
         );
 
         HttpRequest req = HttpRequest.newBuilder()
@@ -211,15 +216,41 @@ public class GeminiChatService {
 
         HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
         if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-            throw new IllegalStateException("Gemini HTTP " + resp.statusCode());
+            throw new IllegalStateException(describeGeminiHttpError(resp.statusCode()));
         }
 
         JsonNode root = mapper.readTree(resp.body());
-        JsonNode textNode = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
-        if (textNode.isMissingNode() || textNode.asText().isBlank()) {
-            throw new IllegalStateException("Empty Gemini response");
+        JsonNode parts = root.path("candidates").path(0).path("content").path("parts");
+        StringBuilder answerText = new StringBuilder();
+        if (parts.isArray()) {
+            for (JsonNode part : parts) {
+                if (part.path("thought").asBoolean(false)) {
+                    continue;
+                }
+                String chunk = part.path("text").asText("");
+                if (!chunk.isBlank()) {
+                    if (!answerText.isEmpty()) answerText.append("\n");
+                    answerText.append(chunk.trim());
+                }
+            }
         }
-        return textNode.asText().trim();
+        String finalText = answerText.toString().trim();
+        if (finalText.isEmpty()) {
+            throw new IllegalStateException("Empty Gemini response (model=" + model + ")");
+        }
+        return finalText;
+    }
+
+    private String describeGeminiHttpError(int status) {
+        return switch (status) {
+            case 400 -> "Gemini HTTP 400 (bad request or invalid API key)";
+            case 401, 403 -> "Gemini HTTP " + status + " (authentication/permission failed — check GEMINI_API_KEY)";
+            case 404 -> "Gemini HTTP 404 (model not found — check GEMINI_MODEL)";
+            case 429 -> "Gemini HTTP 429 (quota or rate limit exceeded)";
+            default -> status >= 500
+                    ? "Gemini HTTP " + status + " (Gemini service temporarily unavailable)"
+                    : "Gemini HTTP " + status;
+        };
     }
 
     private String buildDemoAnswer(String question,
@@ -229,9 +260,12 @@ public class GeminiChatService {
                                    List<Map<String, Object>> scholarships,
                                    List<Map<String, Object>> clubs,
                                    List<Map<String, Object>> notices,
-                                   List<MapHighlight> mapHighlights) {
+                                   List<MapHighlight> mapHighlights,
+                                   boolean apiUnavailable) {
         List<String> lines = new ArrayList<>();
-        lines.add("**Demo Mode (Gemini API key not configured):** Here is what I found directly in the verified MySQL database:");
+        lines.add(apiUnavailable
+                ? "**MySQL Fallback (Gemini temporarily unavailable):** Here is what I found directly in the verified MySQL database:"
+                : "**Demo Mode (Gemini API key not configured):** Here is what I found directly in the verified MySQL database:");
 
         if (!mapHighlights.isEmpty()) {
             MapHighlight h = mapHighlights.get(0);

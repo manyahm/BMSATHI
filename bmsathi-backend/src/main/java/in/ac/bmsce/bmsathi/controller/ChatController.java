@@ -92,6 +92,7 @@ public class ChatController {
         res.put("question", question);
         res.put("answer", reply.answer());
         res.put("source", reply.source());
+        res.put("geminiUsed", "mysql+gemini".equals(reply.source()));
         res.put("sources", reply.sources());
         res.put("links", reply.links());
         res.put("mapHighlights", reply.mapHighlights());

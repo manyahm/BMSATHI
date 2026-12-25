@@ -1,5 +1,6 @@
 const TOKEN_KEY = 'bmsathi_token'
 const CLIENT_KEY = 'bmsathi_client_key'
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY) || ''
@@ -31,7 +32,8 @@ export async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`
   }
 
-  const res = await fetch(path, {
+  const url = /^https?:\/\//i.test(path) ? path : `${API_BASE}${path}`
+  const res = await fetch(url, {
     ...options,
     headers,
   })

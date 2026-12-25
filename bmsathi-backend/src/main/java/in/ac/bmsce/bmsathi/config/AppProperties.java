@@ -33,7 +33,7 @@ public class AppProperties {
     @Value("${gemini.api.key:}")
     private String geminiApiKey;
 
-    @Value("${gemini.api.model:gemini-2.5-flash}")
+    @Value("${gemini.api.model:gemini-3.5-flash-lite}")
     private String geminiModel;
 
     public String getJwtSecret() {
@@ -72,7 +72,7 @@ public class AppProperties {
     }
 
     public String getGeminiModel() {
-        return geminiModel == null || geminiModel.isBlank() ? "gemini-2.5-flash" : geminiModel.trim();
+        return geminiModel == null || geminiModel.isBlank() ? "gemini-3.5-flash-lite" : geminiModel.trim();
     }
 
     public boolean isGeminiConfigured() {
