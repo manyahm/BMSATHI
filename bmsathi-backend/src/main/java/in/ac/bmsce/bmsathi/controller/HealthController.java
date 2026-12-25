@@ -1,5 +1,9 @@
 package in.ac.bmsce.bmsathi.controller;
 
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,7 +21,21 @@ public class HealthController {
     }
 
     @GetMapping("/")
-    public Map<String, Object> root() {
+    public ResponseEntity<?> root() {
+        Resource index = new ClassPathResource("static/index.html");
+        if (index.exists() && index.isReadable()) {
+            return ResponseEntity.ok()
+                    .contentType(MediaType.TEXT_HTML)
+                    .body(index);
+        }
+        return ResponseEntity.ok(Map.of(
+                "message", "Welcome to BMSathi Java Spring Boot Backend!",
+                "stack", "Spring Boot + JDBC + MySQL"
+        ));
+    }
+
+    @GetMapping("/api")
+    public Map<String, Object> apiRoot() {
         return Map.of("message", "Welcome to BMSathi Java Spring Boot Backend!", "stack", "Spring Boot + JDBC + MySQL");
     }
 

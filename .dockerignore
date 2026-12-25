@@ -7,7 +7,6 @@
 **/node_modules
 **/target
 **/dist
-client
 documentation
 server/node_modules
 server/src
