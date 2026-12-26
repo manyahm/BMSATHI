@@ -21,14 +21,13 @@ export default function CampusMap() {
       <PageHead
         eyebrow="Navigation"
         title="Campus Map"
-        sub="Explore BMS College of Engineering — switch between PJ Block (Ground + 7 floors) and PG Block (5 floors), search rooms & cabins, and browse campus facilities."
+        sub="Explore BMS College of Engineering — switch between PJ Block (Ground + 7 floors) and PG Block (5 floors), and search rooms & cabins."
       />
       {error && <p className="form-error">Could not load floor maps from MySQL: {error}</p>}
       {bundle && bundle.floors?.length > 0 ? (
         <MapView
           key={`${searchParams.get('block') || ''}-${searchParams.get('floor') || ''}-${searchParams.get('room') || ''}`}
           blocks={bundle.blocks || []}
-          facilities={bundle.facilities || []}
           floors={bundle.floors || []}
           faculty={facData?.faculty || []}
         />
@@ -39,7 +38,7 @@ export default function CampusMap() {
   )
 }
 
-function MapView({ blocks, facilities, floors, faculty }) {
+function MapView({ blocks, floors, faculty }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const blockParam = searchParams.get('block')
   const floorParam = searchParams.get('floor')
@@ -354,40 +353,6 @@ function MapView({ blocks, facilities, floors, faculty }) {
           )}
         </section>
       </Reveal>
-
-      {/* ── Campus Facilities Directory (MySQL) ── */}
-      {facilities.length > 0 && (
-        <Reveal delay={110}>
-          <section className="panel" style={{ marginTop: 26 }}>
-            <h2 className="panel__title">Campus Facilities Directory</h2>
-            <p className="count" style={{ marginTop: 0 }}>
-              Loaded directly from MySQL. Unverified locations are labelled honestly and can be updated by Admins.
-            </p>
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Facility</th>
-                    <th>Category</th>
-                    <th>Location</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {facilities.map((fac) => (
-                    <tr key={fac.id || fac.name}>
-                      <td><strong>{fac.name}</strong>{fac.description ? <div className="count" style={{ margin: '2px 0 0' }}>{fac.description}</div> : null}</td>
-                      <td>{fac.category}</td>
-                      <td>{fac.locationText || 'Pending verification'}</td>
-                      <td><span className="tag">{fac.verificationStatus || 'Pending'}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </Reveal>
-      )}
     </>
   )
 }

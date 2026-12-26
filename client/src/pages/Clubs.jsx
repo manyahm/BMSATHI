@@ -1,19 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
 import Icon from '../components/Icons.jsx'
 import PageHead from '../components/PageHead.jsx'
 import Spot from '../components/Spot.jsx'
-import { useAuth } from '../context/AuthContext.jsx'
 import useAsync from '../hooks/useAsync.js'
-import {
-  clearDataCache,
-  getClubs,
-  getMyClubMemberships,
-  joinClub,
-  leaveClub,
-} from '../services/data.js'
+import { getClubs } from '../services/data.js'
 
-const GROUPS = ['All', 'Important', 'Technical', 'Cultural', 'Sports & Outdoors', 'Social & Leadership']
+const GROUPS = ['All', 'Technical', 'Cultural', 'Sports & Outdoors', 'Social & Leadership']
 
 function clubGroup(cat = '') {
   const s = cat.toLowerCase()
@@ -24,68 +16,22 @@ function clubGroup(cat = '') {
 }
 
 export default function Clubs() {
-  const { user } = useAuth()
-  const navigate = useNavigate()
   const { data: clubs, error } = useAsync(getClubs)
   const [group, setGroup] = useState('All')
   const [q, setQ] = useState('')
-  const [joinedIds, setJoinedIds] = useState([])
-  const [busyId, setBusyId] = useState(null)
-  const [notice, setNotice] = useState('')
-
-  useEffect(() => {
-    if (!user) return
-    let active = true
-    getMyClubMemberships()
-      .then((ids) => {
-        if (active) setJoinedIds(ids.map(Number))
-      })
-      .catch(() => {})
-    return () => { active = false }
-  }, [user])
-
-  const activeJoinedIds = user ? joinedIds : []
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase()
     return (clubs || []).filter((c) => {
-      if (group === 'Important' && String(c.priority || '').toLowerCase() !== 'important') return false
-      if (group !== 'All' && group !== 'Important' && clubGroup(c.category) !== group) return false
+      if (group !== 'All' && clubGroup(c.category) !== group) return false
       if (!term) return true
-      return `${c.name} ${c.category} ${c.description} ${c.activities || ''} ${c.priority || ''}`.toLowerCase().includes(term)
+      return `${c.name} ${c.category} ${c.description} ${c.activities || ''}`.toLowerCase().includes(term)
     })
   }, [clubs, group, q])
 
-  const toggleJoin = async (club) => {
-    if (!user) {
-      navigate('/login', { state: { from: { pathname: '/clubs' } } })
-      return
-    }
-    const id = Number(club.id ?? club._id)
-    const isJoined = activeJoinedIds.includes(id)
-    setBusyId(id)
-    setNotice('')
-    try {
-      if (isJoined) {
-        await leaveClub(id)
-        setJoinedIds((prev) => prev.filter((x) => x !== id))
-        setNotice(`Removed join request for ${club.name}.`)
-      } else {
-        await joinClub(id, 'Interested in joining via BMSathi portal')
-        setJoinedIds((prev) => [...prev, id])
-        setNotice(`Join request saved for ${club.name} in MySQL.`)
-      }
-      clearDataCache()
-    } catch (err) {
-      setNotice(err.message || 'Could not update membership.')
-    } finally {
-      setBusyId(null)
-    }
-  }
-
   return (
     <div className="container page-section">
-      <PageHead eyebrow="Community" title="Clubs" sub="Explore 50+ student clubs at BMSCE — view details, request to join, and follow official pages." />
+      <PageHead eyebrow="Community" title="Clubs" sub="Explore 50+ student clubs at BMSCE — view details and follow official pages." />
 
       <div className="toolbar">
         <div className="chips" role="group" aria-label="Filter clubs by category">
@@ -108,7 +54,6 @@ export default function Clubs() {
         </label>
       </div>
 
-      {notice && <p className="form-ok" role="status">{notice}</p>}
       {error && <p className="form-error">Could not load clubs: {error}</p>}
       {!clubs && !error ? (
         <p className="count">Loading clubs…</p>
@@ -120,19 +65,13 @@ export default function Clubs() {
         {list.map((c) => {
           const cid = Number(c.id ?? c._id)
           const hasLink = Boolean(c.instagramLink) && c.instagramLink.startsWith('http')
-          const isJoined = activeJoinedIds.includes(cid)
           return (
             <Spot key={cid || c.name} className="ccard">
               <div className="ccard__head">
                 <span className="ccard__badge">
                   <Icon name={c.icon || 'users'} size={20} />
                 </span>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                  {String(c.priority || '').toLowerCase() === 'important' && (
-                    <span className="tag">Important</span>
-                  )}
-                  {c.category && <span className="tag">{c.category}</span>}
-                </div>
+                {c.category && <span className="tag">{c.category}</span>}
               </div>
               <h2 className="ccard__name">{c.name}</h2>
               <p className="ccard__desc">{c.description}</p>
@@ -151,21 +90,13 @@ export default function Clubs() {
                   Latest: <strong>{c.announcements[0].title}</strong>
                 </p>
               )}
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto' }}>
-                <button
-                  type="button"
-                  className={`btn ${isJoined ? 'btn--ghost' : 'btn--solid'} btn--sm`}
-                  disabled={busyId === cid}
-                  onClick={() => toggleJoin(c)}
-                >
-                  {busyId === cid ? 'Saving…' : isJoined ? 'Requested ✓' : 'Request to Join'}
-                </button>
-                {hasLink && (
+              {hasLink && (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto' }}>
                   <a className="btn btn--ghost btn--sm" href={c.instagramLink} target="_blank" rel="noreferrer">
                     Explore <Icon name="external" size={15} />
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </Spot>
           )
         })}
